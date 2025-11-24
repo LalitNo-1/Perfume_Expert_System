@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Perfume Expert System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.3) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: drift 20s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 120px; height: 120px; top: 60%; left: 80%; animation-delay: 2s; }
+        .shape:nth-child(3) { width: 60px; height: 60px; top: 80%; left: 20%; animation-delay: 4s; }
+        .shape:nth-child(4) { width: 100px; height: 100px; top: 30%; left: 70%; animation-delay: 6s; }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .radio-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            position: relative;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .radio-option label:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            color: #667eea;
+        }
+
+        .loading.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .success-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .perfume-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            border-left: 6px solid #667eea;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+            animation: cardSlideIn 0.5s ease-out backwards;
+        }
+
+        .perfume-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .perfume-card:hover::before {
+            left: 100%;
+        }
+
+        .perfume-card:nth-child(1) { animation-delay: 0.1s; }
+        .perfume-card:nth-child(2) { animation-delay: 0.2s; }
+        .perfume-card:nth-child(3) { animation-delay: 0.3s; }
+        .perfume-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .perfume-card:hover {
+            transform: translateX(8px) translateY(-4px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.25);
+            border-left-color: #764ba2;
+        }
+
+        .perfume-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .perfume-tier {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .tier-luxury {
+            background: #f3e5ab;
+            color: #856404;
+        }
+
+        .tier-mid {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .tier-affordable {
+            background: #d1e7dd;
+            color: #0a3622;
+        }
+
+        .perfume-detail {
+            margin: 8px 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .perfume-detail strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .voice-btn {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.6);
+        }
+
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        .voice-btn.speaking {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .voice-status {
+            text-align: center;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .voice-status.listening {
+            background: #fee;
+            color: #c33;
+            border: 2px solid #f56565;
+            display: block;
+        }
+
+        .voice-status.processing {
+            background: #eef;
+            color: #336;
+            border: 2px solid #4299e1;
+            display: block;
+        }
+
+        .voice-status.error {
+            background: #fee;
+            color: #c33;
+            border: 2px solid #dc3545;
+            display: block;
+        }
+
+        .voice-status.info {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+            display: block;
+        }
+
+        .voice-transcript {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-style: italic;
+            color: #666;
+            display: none;
+        }
+
+        .voice-transcript.active {
+            display: block;
+        }
+
+        .voice-icon {
+            font-size: 1.3rem;
+        }
+
+        .results-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
+        }
+
+        .btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .radio-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .voice-controls {
+                flex-direction: column;
+            }
+
+            .voice-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ AI Perfume Expert System</h1>
+            <p>Discover Your Perfect Fragrance</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-group">
+                <label>Select Season (Optional)</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="summer" name="season" value="summer">
+                        <label for="summer">☀️ Summer</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="winter" name="season" value="winter">
+                        <label for="winter">❄️ Winter</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="none" name="season" value="" checked>
+                        <label for="none">Any</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Occasion *</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="daily" name="occasion" value="daily">
+                        <label for="daily">📅 Daily</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="office" name="occasion" value="office">
+                        <label for="office">💼 Office</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="evening" name="occasion" value="evening">
+                        <label for="evening">🌙 Evening</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="party" name="occasion" value="party">
+                        <label for="party">🎉 Party</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="date" name="occasion" value="date">
+                        <label for="date">❤️ Date</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="wedding" name="occasion" value="wedding">
+                        <label for="wedding">💐 Wedding</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="sport" name="occasion" value="sport">
+                        <label for="sport">🏃 Sport</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="signature" name="occasion" value="signature">
+                        <label for="signature">⭐ Signature</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="getRecommendations()">Get Recommendations</button>
+            
+            <div class="voice-controls">
+                <button class="voice-btn" id="voiceCommandBtn" onclick="startVoiceCommand()">
+                    <span class="voice-icon">🎤</span>
+                    <span>Voice Command</span>
+                </button>
+                <button class="voice-btn" id="voiceOutputBtn" onclick="toggleVoiceOutput()" style="display: none;">
+                    <span class="voice-icon">🔊</span>
+                    <span>Read Aloud</span>
+                </button>
+            </div>
+
+            <div style="margin-top: 15px; padding: 12px; background: #e3f2fd; border-radius: 8px; border-left: 4px solid #2196F3; font-size: 0.9rem; color: #1976d2;">
+                <strong>💡 Voice Command Tips:</strong> Use <strong>http://localhost:5001</strong> for best microphone access. Works best in Chrome, Edge, or Safari. Allow microphone access when prompted.
+            </div>
+            
+            <div class="voice-status" id="voiceStatus"></div>
+            <div class="voice-transcript" id="voiceTranscript"></div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">🔍 Finding your perfect scent...</div>
+            </div>
+
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <script>
+        let recognition = null;
+        let isListening = false;
+        let currentRecommendations = null;
+        let speechSynthesis = window.speechSynthesis;
+        let isReadingAloud = false;
+        let selectedFemaleVoice = null; // Store selected female voice
+
+        // Initialize speech recognition
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = function() {
+                    isListening = true;
+                    const btn = document.getElementById('voiceCommandBtn');
+                    btn.classList.add('listening');
+                    btn.innerHTML = '<span class="voice-icon">🔴</span><span>Listening...</span>';
+                    btn.disabled = true;
+                    
+                    const status = document.getElementById('voiceStatus');
+                    status.textContent = '🎤 Listening... Speak your preference now!';
+                    status.className = 'voice-status listening';
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('voiceTranscript').textContent = `You said: "${transcript}"`;
+                    document.getElementById('voiceTranscript').classList.add('active');
+                    
+                    parseVoiceCommand(transcript);
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    resetVoiceButton();
+                    
+                    let errorMessage = '❌ Error: ';
+                    switch(event.error) {
+                        case 'not-allowed':
+                            errorMessage = '🔒 Microphone access denied. Please allow microphone access in your browser settings and try again.';
+                            break;
+                        case 'no-speech':
+                            errorMessage = '🔇 No speech detected. Please try speaking again.';
+                            break;
+                        case 'audio-capture':
+                            errorMessage = '🎤 No microphone found. Please connect a microphone and try again.';
+                            break;
+                        case 'network':
+                            errorMessage = '🌐 Network error. Please check your connection and try again.';
+                            break;
+                        default:
+                            errorMessage = '❌ Error: ' + event.error + '. Please try again.';
+                    }
+                    showVoiceStatus(errorMessage, 'error');
+                };
+
+                recognition.onend = function() {
+                    resetVoiceButton();
+                };
+            } else {
+                showVoiceStatus('❌ Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.', 'error');
+            }
+        }
+
+        function startVoiceCommand() {
+            // Check if browser supports speech recognition
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showVoiceStatus('❌ Voice commands are not supported in your browser. Please use Chrome, Edge, or Safari.', 'error');
+                return;
+            }
+
+            if (!recognition) {
+                initSpeechRecognition();
+                // Wait a moment for initialization
+                setTimeout(() => {
+                    if (recognition) {
+                        tryStartRecognition();
+                    }
+                }, 200);
+            } else {
+                tryStartRecognition();
+            }
+        }
+
+        function tryStartRecognition() {
+            if (isListening) {
+                recognition.stop();
+                return;
+            }
+
+            // Directly try to start recognition - browser will handle permissions
+            try {
+                recognition.start();
+            } catch (error) {
+                console.error('Error starting recognition:', error);
+                resetVoiceButton();
+                
+                if (error.name === 'InvalidStateError') {
+                    showVoiceStatus('⚠️ Recognition is already running. Please wait a moment.', 'info');
+                } else {
+                    let errorMsg = '❌ Could not start voice recognition. ';
+                    if (error.message && error.message.includes('not allowed')) {
+                        errorMsg = '🔒 Microphone access denied. Please click the lock icon (🔒) in your browser\'s address bar, allow microphone access, and refresh the page.';
+                    } else {
+                        errorMsg += 'Please ensure your microphone is connected and try again.';
+                    }
+                    showVoiceStatus(errorMsg, 'error');
+                }
+            }
+        }
+
+        function resetVoiceButton() {
+            isListening = false;
+            const btn = document.getElementById('voiceCommandBtn');
+            btn.classList.remove('listening');
+            btn.innerHTML = '<span class="voice-icon">🎤</span><span>Voice Command</span>';
+            btn.disabled = false;
+            
+            setTimeout(() => {
+                document.getElementById('voiceStatus').className = 'voice-status';
+            }, 3000);
+        }
+
+        function showVoiceStatus(message, type) {
+            const status = document.getElementById('voiceStatus');
+            status.textContent = message;
+            status.className = `voice-status ${type}`;
+        }
+
+        function parseVoiceCommand(transcript) {
+            const lowerTranscript = transcript.toLowerCase();
+            
+            // Extract season
+            let season = '';
+            if (lowerTranscript.includes('summer')) {
+                season = 'summer';
+            } else if (lowerTranscript.includes('winter')) {
+                season = 'winter';
+            }
+            
+            // Extract occasion
+            let occasion = '';
+            const occasionKeywords = {
+                'daily': ['daily', 'normal', 'regular', 'everyday', 'casual'],
+                'office': ['office', 'work', 'meeting', 'business', 'professional'],
+                'evening': ['evening', 'night', 'dinner'],
+                'party': ['party', 'celebration', 'birthday', 'festival'],
+                'date': ['date', 'romantic', 'dinner date', 'girlfriend', 'boyfriend'],
+                'wedding': ['wedding', 'marriage', 'ceremony'],
+                'sport': ['sport', 'gym', 'workout', 'exercise', 'running', 'fitness'],
+                'signature': ['signature', 'favorite', 'regular', 'go to']
+            };
+            
+            for (const [key, keywords] of Object.entries(occasionKeywords)) {
+                if (keywords.some(keyword => lowerTranscript.includes(keyword))) {
+                    occasion = key;
+                    break;
+                }
+            }
+            
+            // Set radio buttons
+            if (season) {
+                document.getElementById(season).checked = true;
+            } else {
+                document.getElementById('none').checked = true;
+            }
+            
+            if (occasion) {
+                document.getElementById(occasion).checked = true;
+                showVoiceStatus(`✅ Processing: ${occasion}${season ? ' for ' + season : ''}`, 'processing');
+                
+                // Wait a moment then get recommendations
+                setTimeout(() => {
+                    getRecommendations(true);
+                }, 500);
+            } else {
+                showVoiceStatus('❌ Could not understand occasion. Please try again!', 'listening');
+            }
+        }
+
+        function getRecommendations(voiceTriggered = false) {
+            const season = document.querySelector('input[name="season"]:checked').value;
+            const occasion = document.querySelector('input[name="occasion"]:checked')?.value;
+            
+            if (!occasion) {
+                if (!voiceTriggered) {
+                alert('Please select an occasion');
+                }
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const btn = document.querySelector('.btn');
+            const voiceBtn = document.getElementById('voiceCommandBtn');
+
+            loading.classList.add('active');
+            results.style.display = 'none';
+            results.innerHTML = '';
+            btn.disabled = true;
+            if (voiceTriggered) {
+                voiceBtn.disabled = true;
+            }
+
+            fetch('/recommend', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ season, occasion })
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.classList.remove('active');
+                btn.disabled = false;
+                voiceBtn.disabled = false;
+
+                if (data.error) {
+                    results.innerHTML = `<div class="error">${data.error}</div>`;
+                    results.style.display = 'block';
+                    if (voiceTriggered) {
+                        speakText(data.error);
+                    }
+                    return;
+                }
+
+                currentRecommendations = data.recommendations;
+                displayResults(data.recommendations, data.count);
+                
+                // Automatically read recommendations if voice triggered
+                if (voiceTriggered) {
+                    setTimeout(() => {
+                        readRecommendations();
+                    }, 500);
+                }
+            })
+            .catch(error => {
+                loading.classList.remove('active');
+                btn.disabled = false;
+                voiceBtn.disabled = false;
+                results.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+                results.style.display = 'block';
+            });
+        }
+
+        function displayResults(perfumes, count) {
+            const results = document.getElementById('results');
+            let html = `
+                <div class="success-badge">✅ ${count} Perfect Match${count > 1 ? 'es' : ''} Found!</div>
+                <h2>Recommended Perfumes</h2>
+            `;
+            
+            // Add voice control button if results exist
+            html += `
+                <div class="results-controls">
+                    <button class="btn-small" onclick="readRecommendations()">
+                        🔊 Read Recommendations Aloud
+                    </button>
+                    <button class="btn-small" onclick="stopReading()" style="display: none;" id="stopReadingBtn">
+                        ⏸️ Stop Reading
+                    </button>
+                </div>
+            `;
+            
+            perfumes.forEach((perfume, index) => {
+                const tierClass = perfume.tier === 'Luxury' ? 'tier-luxury' : 
+                                 perfume.tier === 'Mid-range' ? 'tier-mid' : 'tier-affordable';
+                
+                html += `
+                    <div class="perfume-card">
+                        <div class="perfume-name">${perfume.name}</div>
+                        <span class="perfume-tier ${tierClass}">${perfume.tier}</span>
+                        <div class="perfume-detail"><strong>Family:</strong> ${perfume.family}</div>
+                        <div class="perfume-detail"><strong>Notes:</strong> ${perfume.notes}</div>
+                        ${perfume.reason ? `<div class="perfume-detail"><strong>Why:</strong> ${perfume.reason}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            results.innerHTML = html;
+            results.style.display = 'block';
+            
+            // Show voice output button
+            document.getElementById('voiceOutputBtn').style.display = 'block';
+        }
+
+        function readRecommendations() {
+            if (!currentRecommendations || currentRecommendations.length === 0) {
+                speakText('No recommendations available to read.');
+                    return;
+                }
+
+            isReadingAloud = true;
+            const stopBtn = document.getElementById('stopReadingBtn');
+            if (stopBtn) {
+                stopBtn.style.display = 'inline-block';
+            }
+
+            const voiceBtn = document.getElementById('voiceOutputBtn');
+            voiceBtn.classList.add('speaking');
+            voiceBtn.innerHTML = '<span class="voice-icon">🔴</span><span>Reading...</span>';
+
+            let text = `I found ${currentRecommendations.length} perfume recommendations for you. `;
+            
+            currentRecommendations.forEach((perfume, index) => {
+                text += `Recommendation ${index + 1}: ${perfume.name}, which is ${perfume.tier}. `;
+                text += `It belongs to the ${perfume.family} family. `;
+                text += `Key notes include: ${perfume.notes}. `;
+                if (perfume.reason) {
+                    text += perfume.reason + '. ';
+                }
+            });
+
+            speakText(text);
+        }
+
+        function getFemaleVoice() {
+            // If we already have a selected female voice, return it
+            if (selectedFemaleVoice) {
+                return selectedFemaleVoice;
+            }
+
+            const voices = speechSynthesis.getVoices();
+            
+            // Priority list of female voice names (common across platforms)
+            const femaleVoiceNames = [
+                'Samantha',           // macOS
+                'Karen',              // macOS
+                'Victoria',           // macOS
+                'Zira',               // Windows
+                'Hazel',              // Windows
+                'Microsoft Zira',     // Windows Edge
+                'Google UK English Female',  // Chrome
+                'Google US English Female',  // Chrome
+                'en-US-Standard-E',   // Chrome
+                'en-GB-Standard-A',   // Chrome
+                'Samantha (Enhanced)', // macOS
+                'Karen (Enhanced)'     // macOS
+            ];
+
+            // First, try to find exact matches from priority list
+            for (const voiceName of femaleVoiceNames) {
+                const voice = voices.find(v => 
+                    v.name === voiceName || 
+                    v.name.toLowerCase().includes(voiceName.toLowerCase())
+                );
+                if (voice) {
+                    selectedFemaleVoice = voice;
+                    return voice;
+                }
+            }
+
+            // If no exact match, filter by female keywords
+            const femaleVoices = voices.filter(voice => {
+                const name = voice.name.toLowerCase();
+                const lang = voice.lang.toLowerCase();
+                
+                // Check for female indicators
+                const isFemale = 
+                    name.includes('female') ||
+                    name.includes('zira') ||
+                    name.includes('samantha') ||
+                    name.includes('karen') ||
+                    name.includes('victoria') ||
+                    name.includes('hazel') ||
+                    (name.includes('en-us') && name.includes('e')) || // Chrome female voices often have 'E'
+                    (name.includes('en-gb') && name.includes('a'));   // Chrome female voices often have 'A'
+                
+                // Exclude male voices
+                const isNotMale = 
+                    !name.includes('male') &&
+                    !name.includes('david') &&
+                    !name.includes('alex') &&
+                    !name.includes('daniel') &&
+                    !name.includes('fred') &&
+                    !name.includes('mark') &&
+                    !name.includes('ralph');
+                
+                return lang.startsWith('en') && isFemale && isNotMale;
+            });
+
+            if (femaleVoices.length > 0) {
+                selectedFemaleVoice = femaleVoices[0];
+                return femaleVoices[0];
+            }
+
+            // Fallback: just get first English voice
+            const englishVoices = voices.filter(voice => voice.lang.startsWith('en'));
+            if (englishVoices.length > 0) {
+                selectedFemaleVoice = englishVoices[0];
+                return englishVoices[0];
+            }
+
+            return null;
+        }
+
+        function speakText(text) {
+            // Stop any ongoing speech
+            speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.1; // Slightly higher pitch for female voice
+            utterance.volume = 1;
+
+            // Always use female voice
+            const femaleVoice = getFemaleVoice();
+            if (femaleVoice) {
+                utterance.voice = femaleVoice;
+            }
+
+            utterance.onend = function() {
+                isReadingAloud = false;
+                const voiceBtn = document.getElementById('voiceOutputBtn');
+                if (voiceBtn) {
+                    voiceBtn.classList.remove('speaking');
+                    voiceBtn.innerHTML = '<span class="voice-icon">🔊</span><span>Read Aloud</span>';
+                }
+                const stopBtn = document.getElementById('stopReadingBtn');
+                if (stopBtn) {
+                    stopBtn.style.display = 'none';
+                }
+            };
+
+            utterance.onerror = function(event) {
+                console.error('Speech synthesis error:', event);
+                isReadingAloud = false;
+                resetVoiceOutputButton();
+            };
+
+            speechSynthesis.speak(utterance);
+        }
+
+        function stopReading() {
+            speechSynthesis.cancel();
+            isReadingAloud = false;
+            resetVoiceOutputButton();
+        }
+
+        function toggleVoiceOutput() {
+            if (isReadingAloud) {
+                stopReading();
+            } else {
+                readRecommendations();
+            }
+        }
+
+        function resetVoiceOutputButton() {
+            const voiceBtn = document.getElementById('voiceOutputBtn');
+            if (voiceBtn) {
+                voiceBtn.classList.remove('speaking');
+                voiceBtn.innerHTML = '<span class="voice-icon">🔊</span><span>Read Aloud</span>';
+            }
+            const stopBtn = document.getElementById('stopReadingBtn');
+            if (stopBtn) {
+                stopBtn.style.display = 'none';
+            }
+        }
+
+        // Load and cache female voice when available
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {
+                // Pre-load female voice
+                getFemaleVoice();
+            };
+        }
+
+        // Also try to get voices immediately (they might already be loaded)
+        if (speechSynthesis.getVoices().length > 0) {
+            getFemaleVoice();
+        }
+
+        // Additional attempt after a short delay to ensure voices are loaded
+        setTimeout(() => {
+            getFemaleVoice();
+        }, 500);
+
+    </script>
+</body>
+</html>
